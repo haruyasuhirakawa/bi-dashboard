@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/HIRAKAWA/Downloads/bi-dashboard.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>経営分析ダッシュボード - BI 2024-2026</title>
+    <script src="./経営分析ダッシュボード - BI 2024-2026_files/chart.umd.js.ダウンロード"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a202c 50%, #0f1425 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .header {
+            margin-bottom: 32px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.2);
+            padding-bottom: 24px;
+        }
+        .header h1 { font-size: 36px; margin-bottom: 8px; color: #fff; }
+        .header p { font-size: 14px; color: #94a3b8; }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: rgba(51, 65, 85, 0.4);
+            color: #cbd5e1;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover {
+            background: rgba(51, 65, 85, 0.6);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 16px;
+        }
+        .metric {
+            background: rgba(51, 65, 85, 0.4);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .metric-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .metric-change {
+            font-size: 12px;
+            margin-top: 4px;
+            color: #10b981;
+        }
+        .metric-change.negative {
+            color: #ef4444;
+        }
+        .metric-green { border-left-color: #10b981; }
+        .metric-red { border-left-color: #ef4444; }
+        .metric-amber { border-left-color: #f59e0b; }
+        .metric-purple { border-left-color: #8b5cf6; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table th {
+            background: rgba(51, 65, 85, 0.4);
+            padding: 12px;
+            text-align: left;
+            color: #cbd5e1;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        table tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .value-pos { color: #10b981; }
+        .value-neg { color: #ef4444; }
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            padding-top: 24px;
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 経営分析ダッシュボード</h1>
+            <p>2024年～2026年4月 実績分析・経費分析・利益分析</p>
+        </div>
+
+        <!-- タブメニュー -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(&#39;overview&#39;)">📈 経営概要</button>
+            <button class="tab-btn" onclick="switchTab(&#39;sales&#39;)">💰 売上分析</button>
+            <button class="tab-btn" onclick="switchTab(&#39;expense&#39;)">💸 経費分析</button>
+            <button class="tab-btn" onclick="switchTab(&#39;profitability&#39;)">📊 利益分析</button>
+            <button class="tab-btn" onclick="switchTab(&#39;details&#39;)">📋 詳細データ</button>
+        </div>
+
+        <!-- 【1】経営概要タブ -->
+        <div id="overview" class="tab-content active">
+            <div class="grid-3">
+                <div class="metric">
+                    <div class="metric-label">2026年度売上（1月～5月）</div>
+                    <div class="metric-value">3,784,160円</div>
+                    <div class="metric-change">月平均: 756,832円</div>
+                </div>
+                <div class="metric green">
+                    <div class="metric-label">2025年度売上（年間）</div>
+                    <div class="metric-value">10,737,391円</div>
+                    <div class="metric-change">対2024年比: +227.3%</div>
+                </div>
+                <div class="metric purple">
+                    <div class="metric-label">2024年度売上（下期）</div>
+                    <div class="metric-value">3,281,210円</div>
+                    <div class="metric-change">6か月集計</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📈 年度別売上推移</h3>
+                    <div class="chart-container">
+                        <canvas id="yearChart" width="838" height="437" style="display: block; box-sizing: border-box; height: 350px; width: 670px;"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📊 月別売上トレンド（2025-2026）</h3>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart" width="838" height="437" style="display: block; box-sizing: border-box; height: 350px; width: 670px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="metric amber">
+                    <div class="metric-label">2026年度成長率（Q1）</div>
+                    <div class="metric-value">+4.8%</div>
+                    <div class="metric-change">前年同期比較</div>
+                </div>
+                <div class="metric green">
+                    <div class="metric-label">過去12ヶ月合計売上</div>
+                    <div class="metric-value">14,521,551円</div>
+                    <div class="metric-change">平均月売上: 1,210,129円</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">最高売上月</div>
+                    <div class="metric-value">1,193,300円</div>
+                    <div class="metric-change">2025年12月</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【2】売上分析タブ -->
+        <div id="sales" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>💳 支払方法別売上（2026年1月-3月）</h3>
+                    <div class="chart-container">
+                        <canvas id="paymentChart" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>👥 客単価推移</h3>
+                    <div class="chart-container">
+                        <canvas id="unitPriceChart" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📅 月別売上詳細データ</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>期間</th>
+                            <th>売上</th>
+                            <th>会計数</th>
+                            <th>客数</th>
+                            <th>客単価</th>
+                            <th>前月比</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTable">
+            <tr>
+                <td>2025年1月</td>
+                <td>729,890円</td>
+                <td>549件</td>
+                <td>549人</td>
+                <td>1329円</td>
+                <td class="value-neg">0%</td>
+            </tr>
+        
+            <tr>
+                <td>2025年3月</td>
+                <td>816,690円</td>
+                <td>594件</td>
+                <td>594人</td>
+                <td>1374円</td>
+                <td class="value-pos">+3.6%</td>
+            </tr>
+        
+            <tr>
+                <td>2025年6月</td>
+                <td>779,020円</td>
+                <td>547件</td>
+                <td>547人</td>
+                <td>1424円</td>
+                <td class="value-neg">-5%</td>
+            </tr>
+        
+            <tr>
+                <td>2025年12月</td>
+                <td>1,193,300円</td>
+                <td>672件</td>
+                <td>672人</td>
+                <td>1775円</td>
+                <td class="value-pos">+12.4%</td>
+            </tr>
+        
+            <tr>
+                <td>2026年1月</td>
+                <td>765,450円</td>
+                <td>557件</td>
+                <td>557人</td>
+                <td>1374円</td>
+                <td class="value-pos">+4.8%</td>
+            </tr>
+        
+            <tr>
+                <td>2026年3月</td>
+                <td>1,079,150円</td>
+                <td>637件</td>
+                <td>637人</td>
+                <td>1694円</td>
+                <td class="value-pos">+32.1%</td>
+            </tr>
+        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 【3】経費分析タブ -->
+        <div id="expense" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>💰 経費カテゴリー別構成（2026年1月-3月）</h3>
+                    <div class="chart-container">
+                        <canvas id="expenseChart" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📊 主要経費推移</h3>
+                    <div class="chart-container">
+                        <canvas id="expenseTrendChart" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="metric red">
+                    <div class="metric-label">仕入高（原価）</div>
+                    <div class="metric-value">1,525,316円</div>
+                    <div class="metric-change">2026年1月-3月</div>
+                </div>
+                <div class="metric amber">
+                    <div class="metric-label">給料手当</div>
+                    <div class="metric-value">210,000円</div>
+                    <div class="metric-change">2025年月平均</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">固定費（リース+通信+光熱）</div>
+                    <div class="metric-value">195,090円</div>
+                    <div class="metric-change">月平均（2026年）</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📋 経費カテゴリー別月次推移</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>項目</th>
+                            <th>2026年1月</th>
+                            <th>2026年2月</th>
+                            <th>2026年3月</th>
+                            <th>合計</th>
+                            <th>構成比</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseTable">
+                <tr>
+                    <td><strong>仕入高</strong></td>
+                    <td>449,760円</td>
+                    <td>487,539円</td>
+                    <td>588,017円</td>
+                    <td>1,525,316円</td>
+                    <td>100.0%</td>
+                </tr>
+            
+                <tr>
+                    <td><strong>リース料</strong></td>
+                    <td>51,700円</td>
+                    <td>51,700円</td>
+                    <td>51,700円</td>
+                    <td>155,100円</td>
+                    <td>10.2%</td>
+                </tr>
+            
+                <tr>
+                    <td><strong>消耗品費</strong></td>
+                    <td>59,186円</td>
+                    <td>61,413円</td>
+                    <td>61,867円</td>
+                    <td>182,466円</td>
+                    <td>12.0%</td>
+                </tr>
+            
+                <tr>
+                    <td><strong>水道光熱費</strong></td>
+                    <td>50,698円</td>
+                    <td>57,705円</td>
+                    <td>48,312円</td>
+                    <td>156,715円</td>
+                    <td>10.3%</td>
+                </tr>
+            
+                <tr>
+                    <td><strong>通信費</strong></td>
+                    <td>4,445円</td>
+                    <td>4,418円</td>
+                    <td>4,427円</td>
+                    <td>13,290円</td>
+                    <td>0.9%</td>
+                </tr>
+            
+                <tr>
+                    <td><strong>その他</strong></td>
+                    <td>28,000円</td>
+                    <td>25,000円</td>
+                    <td>28,000円</td>
+                    <td>81,000円</td>
+                    <td>5.3%</td>
+                </tr>
+            </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 【4】利益分析タブ -->
+        <div id="profitability" class="tab-content">
+            <div class="grid-3">
+                <div class="metric green">
+                    <div class="metric-label">2026年度粗利益率（Q1）</div>
+                    <div class="metric-value">59.7%</div>
+                    <div class="metric-change">改善傾向</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">2025年度粗利益率</div>
+                    <div class="metric-value">56.4%</div>
+                    <div class="metric-change">年間平均</div>
+                </div>
+                <div class="metric green">
+                    <div class="metric-label">営業利益率推移</div>
+                    <div class="metric-value">25-35%</div>
+                    <div class="metric-change">月によって変動</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📈 P&amp;L推移（2025年1月-3月）</h3>
+                    <div class="chart-container">
+                        <canvas id="plChart" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>💹 利益率分析</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>指標</th>
+                                <th>2025年</th>
+                                <th>2026年Q1</th>
+                                <th>変動</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>粗利益率</td>
+                                <td>56.4%</td>
+                                <td>59.7%</td>
+                                <td class="value-pos">+3.3pp</td>
+                            </tr>
+                            <tr>
+                                <td>経費率</td>
+                                <td>42.3%</td>
+                                <td>38.2%</td>
+                                <td class="value-pos">-4.1pp</td>
+                            </tr>
+                            <tr>
+                                <td>営業利益率</td>
+                                <td>14.1%</td>
+                                <td>21.5%</td>
+                                <td class="value-pos">+7.4pp</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【5】詳細データタブ -->
+        <div id="details" class="tab-content">
+            <div class="card">
+                <h3>📊 年度別総合指標</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>指標</th>
+                            <th>2024年度（下期）</th>
+                            <th>2025年度</th>
+                            <th>2026年度（Q1）</th>
+                            <th>YoY成長</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>売上</strong></td>
+                            <td>3,281,210円</td>
+                            <td>10,737,391円</td>
+                            <td>3,784,160円</td>
+                            <td class="value-pos">+4.8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>会計数</strong></td>
+                            <td>2,425件</td>
+                            <td>7,531件</td>
+                            <td>2,442件</td>
+                            <td class="value-pos">+0.7%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>客単価</strong></td>
+                            <td>1,353円</td>
+                            <td>1,425円</td>
+                            <td>1,549円</td>
+                            <td class="value-pos">+14.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>商品数</strong></td>
+                            <td>8,000品</td>
+                            <td>22,966品</td>
+                            <td>6,778品</td>
+                            <td class="value-neg">-15.3%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            データ最終更新: 2026年5月6日 | 経営分析ダッシュボード v2.0
+        </div>
+    </div>
+
+    <script>
+        const chartConfig = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            scales: {
+                y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
+                x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+            }
+        };
+
+        // 1. 年度別売上推移
+        new Chart(document.getElementById('yearChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2024年下期', '2025年', '2026年Q1'],
+                datasets: [{
+                    label: '売上',
+                    data: [3281210, 10737391, 3784160],
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 8,
+                }]
+            },
+            options: { ...chartConfig, indexAxis: 'y' }
+        });
+
+        // 2. 月別売上トレンド
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'line',
+            data: {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '1月', '2月', '3月', '4月', '5月'],
+                datasets: [
+                    { label: '2025年', data: [729890, 686901, 816690, 819160, 927660, 779020, 831660, 934350, 804300, 1172000, 1042460, 1193300], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', tension: 0.4 },
+                    { label: '2026年', data: [765450, 820460, 1079150, 948910, 170190, null, null, null, null, null, null, null, null, null, null, null, null], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', tension: 0.4 }
+                ]
+            },
+            options: chartConfig
+        });
+
+        // 3. 支払方法別売上
+        new Chart(document.getElementById('paymentChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['現金', 'キャッシュレス決済'],
+                datasets: [{
+                    data: [1882140, 500590],
+                    backgroundColor: ['#3b82f6', '#10b981']
+                }]
+            },
+            options: chartConfig
+        });
+
+        // 4. 客単価推移
+        new Chart(document.getElementById('unitPriceChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2025年1月', '2025年3月', '2025年6月', '2025年9月', '2025年12月', '2026年1月', '2026年3月'],
+                datasets: [{
+                    label: '客単価',
+                    data: [1329, 1374, 1424, 1370, 1775, 1374, 1694],
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 8,
+                }]
+            },
+            options: chartConfig
+        });
+
+        // 5. 経費構成
+        new Chart(document.getElementById('expenseChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['仕入高', 'リース料', '消耗品費', '水道光熱費', 'その他'],
+                datasets: [{
+                    data: [1525316, 155100, 182466, 156715, 101858],
+                    backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6']
+                }]
+            },
+            options: chartConfig
+        });
+
+        // 6. 経費トレンド
+        new Chart(document.getElementById('expenseTrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['2026年1月', '2026年2月', '2026年3月'],
+                datasets: [
+                    { label: '仕入高', data: [449760, 487539, 588017], borderColor: '#ef4444', tension: 0.4 },
+                    { label: 'リース料', data: [51700, 51700, 51700], borderColor: '#f59e0b', tension: 0.4 },
+                    { label: '光熱費', data: [50698, 57705, 48312], borderColor: '#10b981', tension: 0.4 }
+                ]
+            },
+            options: chartConfig
+        });
+
+        // 7. P&L推移
+        new Chart(document.getElementById('plChart'), {
+            type: 'bar',
+            data: {
+                labels: ['1月', '2月', '3月'],
+                datasets: [
+                    { label: '売上', data: [729890, 686901, 816690], backgroundColor: '#3b82f6' },
+                    { label: '原価', data: [314000, 290000, 320000], backgroundColor: '#ef4444' },
+                    { label: '粗利', data: [415890, 396901, 496690], backgroundColor: '#10b981' }
+                ]
+            },
+            options: { ...chartConfig, scales: { x: { stacked: false }, y: { stacked: false } } }
+        });
+
+        // 売上テーブル
+        const salesMonths = [
+            { period: '2025年1月', sales: 729890, trans: 549, cust: 549, unit: 1329, prev: 0 },
+            { period: '2025年3月', sales: 816690, trans: 594, cust: 594, unit: 1374, prev: 3.6 },
+            { period: '2025年6月', sales: 779020, trans: 547, cust: 547, unit: 1424, prev: -5.0 },
+            { period: '2025年12月', sales: 1193300, trans: 672, cust: 672, unit: 1775, prev: 12.4 },
+            { period: '2026年1月', sales: 765450, trans: 557, cust: 557, unit: 1374, prev: 4.8 },
+            { period: '2026年3月', sales: 1079150, trans: 637, cust: 637, unit: 1694, prev: 32.1 }
+        ];
+
+        document.getElementById('salesTable').innerHTML = salesMonths.map(m => `
+            <tr>
+                <td>${m.period}</td>
+                <td>${m.sales.toLocaleString()}円</td>
+                <td>${m.trans}件</td>
+                <td>${m.cust}人</td>
+                <td>${m.unit}円</td>
+                <td class="${m.prev > 0 ? 'value-pos' : 'value-neg'}">${m.prev > 0 ? '+' : ''}${m.prev}%</td>
+            </tr>
+        `).join('');
+
+        // 経費テーブル
+        const expenses = [
+            { item: '仕入高', jan: 449760, feb: 487539, mar: 588017 },
+            { item: 'リース料', jan: 51700, feb: 51700, mar: 51700 },
+            { item: '消耗品費', jan: 59186, feb: 61413, mar: 61867 },
+            { item: '水道光熱費', jan: 50698, feb: 57705, mar: 48312 },
+            { item: '通信費', jan: 4445, feb: 4418, mar: 4427 },
+            { item: 'その他', jan: 28000, feb: 25000, mar: 28000 }
+        ];
+
+        document.getElementById('expenseTable').innerHTML = expenses.map(e => {
+            const total = e.jan + e.feb + e.mar;
+            const ratio = ((total / 1525316) * 100).toFixed(1);
+            return `
+                <tr>
+                    <td><strong>${e.item}</strong></td>
+                    <td>${e.jan.toLocaleString()}円</td>
+                    <td>${e.feb.toLocaleString()}円</td>
+                    <td>${e.mar.toLocaleString()}円</td>
+                    <td>${total.toLocaleString()}円</td>
+                    <td>${ratio}%</td>
+                </tr>
+            `;
+        }).join('');
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+
+
+</body></html>
